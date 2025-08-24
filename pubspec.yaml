@@ -1,0 +1,61 @@
+name: fonts_manager
+description: "A new Flutter project."
+
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.8.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  ## App Packages ##
+
+  # State management
+  bloc: ^9.0.0
+  flutter_bloc: ^9.1.1
+  bloc_concurrency: ^0.3.0
+
+  # Navigation
+  go_router: ^15.1.2
+
+  # Responsive
+  responsive_sizer: ^3.3.1
+  auto_size_text: ^3.0.0
+
+  # Localizations
+  easy_localization: ^3.0.7+1
+
+  # Toast
+  fluttertoast: ^8.2.12
+
+  # Injection
+  get_it: ^8.0.3
+
+  # Dart packages
+  equatable: ^2.0.7
+
+  # File picker
+  file_picker: ^10.2.2
+
+  # Color picker
+  flutter_colorpicker: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^5.0.0
+
+flutter:
+
+  uses-material-design: true
+
+  # To add assets to your application :
+  assets:
+    - assets/languages/

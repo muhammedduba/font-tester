@@ -1,0 +1,18 @@
+{
+  "pageTestFont": "Page for test fonts",
+  "getFont": "Get font",
+  "resetFont": "Reset font",
+  "variableAxes": "Variable axes",
+  "fontColor": "Font Color",
+  "backGroudColor": "BackGroud Color",
+  "selectColorText": "Select color text",
+  "selectColorBackground": "Select color background",
+  "cancel": "Cancel",
+  "ok": "Ok",
+  "italicText": "Italic",
+  "weightText": "Weight",
+  "fontSizeText": "Font size",
+  "pleaseEnterNewText": "Please enter new text",
+  "typeTextHere": "Type text here ..."
+
+}

@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:file_picker/file_picker.dart';
@@ -32,6 +30,39 @@ class TestFontsBloc extends Bloc<TestFontsEvent, TestFontsState> {
   }
 
   /// select font from device and load it to app
+  // Future<void> _getFontEvent(event, emit) async {
+  //   emit(state.copyWith(stateApp: StateAppEnum.loading));
+  //
+  //   try {
+  //     FilePickerResult? result = await FilePicker.platform.pickFiles(
+  //       type: FileType.custom,
+  //       allowedExtensions: ['ttf', 'otf'],
+  //     );
+  //
+  //     if (result != null && result.files.single.path != null) {
+  //       String filePath = result.files.single.path!;
+  //       String familyName =
+  //           "customFont_${DateTime.now().millisecondsSinceEpoch}";
+  //
+  //       ByteData fontData = ByteData.sublistView(
+  //         await File(filePath).readAsBytes(),
+  //       );
+  //
+  //       FontLoader loader = FontLoader(familyName);
+  //       loader.addFont(Future.value(fontData));
+  //       await loader.load();
+  //
+  //       emit(
+  //         state.copyWith(stateApp: StateAppEnum.loaded, fontFamily: familyName),
+  //       );
+  //     } else {
+  //       emit(state.copyWith(stateApp: StateAppEnum.failure));
+  //     }
+  //   } catch (e) {
+  //     emit(state.copyWith(stateApp: StateAppEnum.failure));
+  //   }
+  // }
+
   Future<void> _getFontEvent(event, emit) async {
     emit(state.copyWith(stateApp: StateAppEnum.loading));
 
@@ -39,27 +70,35 @@ class TestFontsBloc extends Bloc<TestFontsEvent, TestFontsState> {
       FilePickerResult? result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['ttf', 'otf'],
+        withData: true,
       );
 
-      if (result != null && result.files.single.path != null) {
-        String filePath = result.files.single.path!;
-        String familyName =
-            "customFont_${DateTime.now().millisecondsSinceEpoch}";
-
-        ByteData fontData = ByteData.sublistView(
-          await File(filePath).readAsBytes(),
-        );
-
-        FontLoader loader = FontLoader(familyName);
-        loader.addFont(Future.value(fontData));
-        await loader.load();
-
-        emit(
-          state.copyWith(stateApp: StateAppEnum.loaded, fontFamily: familyName),
-        );
-      } else {
+      if (result == null) {
         emit(state.copyWith(stateApp: StateAppEnum.failure));
+        return;
       }
+
+      final picked = result.files.single;
+
+      Uint8List? fileBytes = picked.bytes;
+
+      if (fileBytes == null) {
+        emit(state.copyWith(stateApp: StateAppEnum.failure));
+        return;
+      }
+
+      final ByteData fontData = ByteData.sublistView(fileBytes);
+
+      final String familyName =
+          'customFont_${DateTime.now().millisecondsSinceEpoch}';
+
+      final FontLoader loader = FontLoader(familyName);
+      loader.addFont(Future.value(fontData));
+      await loader.load();
+
+      emit(
+        state.copyWith(stateApp: StateAppEnum.loaded, fontFamily: familyName),
+      );
     } catch (e) {
       emit(state.copyWith(stateApp: StateAppEnum.failure));
     }

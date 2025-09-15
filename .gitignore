@@ -46,3 +46,6 @@ app.*.map.json
 
 build/
 .dart_tool/
+
+# FVM Version Cache
+.fvm/

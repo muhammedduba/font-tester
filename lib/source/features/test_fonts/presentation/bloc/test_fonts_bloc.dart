@@ -1,9 +1,12 @@
 import 'package:bloc/bloc.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:equatable/equatable.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/services.dart' as ui;
 import 'package:fonts_manager/source/core/values/constant/app_constants.dart';
+import 'package:fonts_manager/source/core/values/constant/app_strings.dart';
 import 'package:fonts_manager/source/core/values/enums/state_app_enum.dart';
 import 'package:fonts_manager/source/features/test_fonts/presentation/utils/fonts_weight_option_utils.dart';
 
@@ -12,106 +15,196 @@ part 'test_fonts_state.dart';
 
 class TestFontsBloc extends Bloc<TestFontsEvent, TestFontsState> {
   TestFontsBloc() : super(TestFontsState.defaultObj()) {
-    on<GetFontEvent>(_getFontEvent);
-    on<ResetFontEvent>(_resetFontEvent);
-    on<ResetVariableAxesEvent>(_resetVariableAxesEvent);
-    on<OpenTextColorPickerEvent>(_openTextColorPickerEvent);
-    on<ChangeTextColorEvent>(_changeTextColorEvent);
-    on<OpenBackgroundColorPickerEvent>(_openBackgroundColorPickerEvent);
-    on<ChangeBackgroundColorEvent>(_changeBackgroundColorEvent);
-    on<CloseColorPickerEvent>(_closeColorPickerEvent);
-    on<ToggleItalicEvent>(_toggleItalicEvent);
-    on<IncreaseFontSizeEvent>(_increaseFontSizeEvent);
-    on<DecreaseFontSizeEvent>(_decreaseFontSizeEvent);
-    on<ChangeFontSizeEvent>(_changeFontSizeEvent);
-    on<ChangeFontWeightDropdownEvent>(_changeFontWeightDropdownEvent);
-    on<ChangeFontWeightSliderEvent>(_changeFontWeightSliderEvent);
-    on<ChangePreviewTextEvent>(_onChangePreviewText);
+    on<ResetFontEvent>(_onResetFontEvent);
+    on<SetUploadTargetWeightEvent>(_onSetUploadTargetWeightEvent);
+    on<UploadFontEvent>(_onUploadFontEvent);
+    on<RemoveUploadedFontEvent>(_onRemoveUploadedFontEvent);
+    on<ClearSnackBarEvent>(_onClearSnackBarEvent);
+
+    on<ResetVariableAxesEvent>(_onResetVariableAxesEvent);
+    on<OpenTextColorPickerEvent>(_onOpenTextColorPickerEvent);
+    on<ChangeTextColorEvent>(_onChangeTextColorEvent);
+    on<OpenBackgroundColorPickerEvent>(_onOpenBackgroundColorPickerEvent);
+    on<ChangeBackgroundColorEvent>(_onChangeBackgroundColorEvent);
+    on<CloseColorPickerEvent>(_onCloseColorPickerEvent);
+    on<ToggleItalicEvent>(_onToggleItalicEvent);
+    on<IncreaseFontSizeEvent>(_onIncreaseFontSizeEvent);
+    on<DecreaseFontSizeEvent>(_onDecreaseFontSizeEvent);
+    on<ChangeFontSizeEvent>(_onChangeFontSizeEvent);
+    on<ChangeFontWeightDropdownEvent>(_onChangeFontWeightDropdownEvent);
+    on<ChangeFontWeightSliderEvent>(_onChangeFontWeightSliderEvent);
+    on<ChangePreviewTextEvent>(_onChangePreviewTextEvent);
+  }
+
+  /// Reset font to dynamic font family
+  Future<void> _onResetFontEvent(event, emit) async {
+    emit(
+      state.copyWith(
+        fontFamily: AppConstants.emptyText,
+        uploadedFonts: const [],
+        uploadTargetWeight: null,
+        snackBarMessage: null,
+      ),
+    );
+  }
+
+  /// Select target weight from drop down to upload font
+  Future<void> _onSetUploadTargetWeightEvent(event, emit) async {
+    emit(state.copyWith(uploadTargetWeight: event.uploadTargetWeight));
   }
 
   /// select font from device and load it to app
-  // Future<void> _getFontEvent(event, emit) async {
-  //   emit(state.copyWith(stateApp: StateAppEnum.loading));
-  //
-  //   try {
-  //     FilePickerResult? result = await FilePicker.platform.pickFiles(
-  //       type: FileType.custom,
-  //       allowedExtensions: ['ttf', 'otf'],
-  //     );
-  //
-  //     if (result != null && result.files.single.path != null) {
-  //       String filePath = result.files.single.path!;
-  //       String familyName =
-  //           "customFont_${DateTime.now().millisecondsSinceEpoch}";
-  //
-  //       ByteData fontData = ByteData.sublistView(
-  //         await File(filePath).readAsBytes(),
-  //       );
-  //
-  //       FontLoader loader = FontLoader(familyName);
-  //       loader.addFont(Future.value(fontData));
-  //       await loader.load();
-  //
-  //       emit(
-  //         state.copyWith(stateApp: StateAppEnum.loaded, fontFamily: familyName),
-  //       );
-  //     } else {
-  //       emit(state.copyWith(stateApp: StateAppEnum.failure));
-  //     }
-  //   } catch (e) {
-  //     emit(state.copyWith(stateApp: StateAppEnum.failure));
-  //   }
-  // }
-
-  Future<void> _getFontEvent(event, emit) async {
+  Future<void> _onUploadFontEvent(event, emit) async {
     emit(state.copyWith(stateApp: StateAppEnum.loading));
 
     try {
-      FilePickerResult? result = await FilePicker.platform.pickFiles(
+      final result = await FilePicker.platform.pickFiles(
         type: FileType.custom,
         allowedExtensions: ['ttf', 'otf'],
         withData: true,
       );
 
       if (result == null) {
-        emit(state.copyWith(stateApp: StateAppEnum.failure));
+        emit(state.copyWith(stateApp: StateAppEnum.empty));
         return;
       }
 
       final picked = result.files.single;
+      final bytes = picked.bytes;
+      final filename = picked.name;
 
-      Uint8List? fileBytes = picked.bytes;
-
-      if (fileBytes == null) {
-        emit(state.copyWith(stateApp: StateAppEnum.failure));
+      if (bytes == null) {
+        emit(
+          state.copyWith(
+            stateApp: StateAppEnum.failure,
+            snackBarMessage: AppStrings.errorReadFile.tr(),
+          ),
+        );
         return;
       }
 
-      final ByteData fontData = ByteData.sublistView(fileBytes);
+      final detected = inferWeightFromFileName(filename);
+      final target = state.uploadTargetWeight;
 
-      final String familyName =
-          'customFont_${DateTime.now().millisecondsSinceEpoch}';
+      if (target != null) {
+        final detectedWeight = detected;
+        final matches =
+            (detectedWeight != null &&
+                fontWeightToSliderValue(detectedWeight) ==
+                    fontWeightToSliderValue(target)) ||
+            false;
 
-      final FontLoader loader = FontLoader(familyName);
-      loader.addFont(Future.value(fontData));
+        if (!matches) {
+          emit(
+            state.copyWith(
+              stateApp: StateAppEnum.failure,
+              snackBarMessage:
+                  AppStrings.errorUploadCorrectWeight.tr() +
+                  fontWeightLabel(target),
+            ),
+          );
+          return;
+        }
+      }
+
+      final finalWeight = detected ?? target ?? FontWeight.w400;
+
+      final nameWithoutExt = filename
+          .split('.')
+          .first
+          .replaceAll(RegExp(r'\s+'), '_');
+      final familyName =
+          'custom_${nameWithoutExt}_${DateTime.now().millisecondsSinceEpoch}';
+
+      final loader = ui.FontLoader(familyName);
+      final byteData = ByteData.sublistView(bytes);
+      loader.addFont(Future.value(byteData));
       await loader.load();
 
-      emit(
-        state.copyWith(stateApp: StateAppEnum.loaded, fontFamily: familyName),
+      final updatedList = List<UploadedFont>.from(state.uploadedFonts);
+      updatedList.removeWhere(
+        (f) =>
+            fontWeightToSliderValue(f.weight) ==
+            fontWeightToSliderValue(finalWeight),
       );
-    } catch (e) {
-      emit(state.copyWith(stateApp: StateAppEnum.failure));
+
+      updatedList.add(
+        UploadedFont(
+          fileName: filename,
+          familyName: familyName,
+          weight: finalWeight,
+          bytes: bytes,
+        ),
+      );
+
+      emit(
+        state.copyWith(
+          stateApp: StateAppEnum.loaded,
+          uploadedFonts: updatedList,
+          fontFamily: familyName,
+          fontWeight: finalWeight,
+          sliderWeightValue: fontWeightToSliderValue(finalWeight),
+          snackBarMessage: AppStrings.successUpload.tr(),
+        ),
+      );
+    } catch (e, st) {
+      debugPrint('Error in GetFontEvent: $e\n$st');
+      emit(
+        state.copyWith(
+          stateApp: StateAppEnum.failure,
+          snackBarMessage: AppStrings.errorUpload.tr(),
+        ),
+      );
     }
   }
 
-  /// Reset font to dynamic font family
-  Future<void> _resetFontEvent(event, emit) async {
-    emit(state.copyWith(fontFamily: AppConstants.emptyText));
+  /// Delete font uploaded from list fonts
+  void _onRemoveUploadedFontEvent(event, emit) {
+    final updated = state.uploadedFonts
+        .where((f) => f.familyName != event.familyName)
+        .toList();
+
+    if (updated.isEmpty) {
+      emit(
+        state.copyWith(
+          fontFamily: AppConstants.emptyText,
+          uploadedFonts: const [],
+          uploadTargetWeight: null,
+          snackBarMessage: AppStrings.successDelete.tr(),
+        ),
+      );
+      return;
+    }
+
+    String? newFamily = state.fontFamily;
+    FontWeight newWeight = state.fontWeight;
+    double newSlider = state.sliderWeightValue;
+
+    if (state.fontFamily == event.familyName) {
+      final last = updated.last;
+      newFamily = last.familyName;
+      newWeight = last.weight;
+      newSlider = fontWeightToSliderValue(last.weight);
+    }
+
+    emit(
+      state.copyWith(
+        uploadedFonts: updated,
+        fontFamily: newFamily,
+        fontWeight: newWeight,
+        sliderWeightValue: newSlider,
+        snackBarMessage: AppStrings.successDelete.tr(),
+      ),
+    );
+  }
+
+  /// Make message empty
+  void _onClearSnackBarEvent(event, emit) {
+    emit(state.copyWith(snackBarMessage: null));
   }
 
   /// Reset value of variable axes to default
-  void _resetVariableAxesEvent(event, emit) {
-    // emit(TestFontsState.defaultObj());
+  void _onResetVariableAxesEvent(event, emit) {
     emit(
       state.copyWith(
         textColor: Colors.black,
@@ -125,27 +218,27 @@ class TestFontsBloc extends Bloc<TestFontsEvent, TestFontsState> {
   }
 
   /// Open picker color for change text color
-  void _openTextColorPickerEvent(event, emit) {
+  void _onOpenTextColorPickerEvent(event, emit) {
     emit(state.copyWith(showTextColorPicker: true));
   }
 
   /// Change text color value
-  void _changeTextColorEvent(event, emit) {
+  void _onChangeTextColorEvent(event, emit) {
     emit(state.copyWith(textColor: event.textColor));
   }
 
   /// Open picker color for change background color
-  void _openBackgroundColorPickerEvent(event, emit) {
+  void _onOpenBackgroundColorPickerEvent(event, emit) {
     emit(state.copyWith(showBackgroundColorPicker: true));
   }
 
   /// Change background color value
-  void _changeBackgroundColorEvent(event, emit) {
+  void _onChangeBackgroundColorEvent(event, emit) {
     emit(state.copyWith(backgroundColor: event.backgroundColor));
   }
 
   /// Close picker color
-  void _closeColorPickerEvent(event, emit) {
+  void _onCloseColorPickerEvent(event, emit) {
     emit(
       state.copyWith(
         showTextColorPicker: false,
@@ -155,12 +248,12 @@ class TestFontsBloc extends Bloc<TestFontsEvent, TestFontsState> {
   }
 
   /// Make text is italic and default
-  void _toggleItalicEvent(event, emit) {
+  void _onToggleItalicEvent(event, emit) {
     emit(state.copyWith(isItalic: event.isItalic));
   }
 
   /// Increase font size by 1
-  void _increaseFontSizeEvent(event, emit) {
+  void _onIncreaseFontSizeEvent(event, emit) {
     final newSize = (state.fontSize + 1).clamp(
       AppConstants.minimumFontSize,
       AppConstants.maximumFontSize,
@@ -169,7 +262,7 @@ class TestFontsBloc extends Bloc<TestFontsEvent, TestFontsState> {
   }
 
   /// Decrease font size by 1
-  void _decreaseFontSizeEvent(event, emit) {
+  void _onDecreaseFontSizeEvent(event, emit) {
     final newSize = (state.fontSize - 1).clamp(
       AppConstants.minimumFontSize,
       AppConstants.maximumFontSize,
@@ -178,34 +271,87 @@ class TestFontsBloc extends Bloc<TestFontsEvent, TestFontsState> {
   }
 
   /// Change font size
-  void _changeFontSizeEvent(event, emit) {
+  void _onChangeFontSizeEvent(event, emit) {
     emit(state.copyWith(fontSize: event.fontSize));
   }
 
   /// Change font weight by dropDown
-  void _changeFontWeightDropdownEvent(event, emit) {
-    final sliderValue = fontWeightToSliderValue(event.fontWeight);
-    emit(
-      state.copyWith(
-        fontWeight: event.fontWeight,
-        sliderWeightValue: sliderValue,
+  void _onChangeFontWeightDropdownEvent(event, emit) {
+    final match = state.uploadedFonts.firstWhere(
+      (f) {
+        return fontWeightToSliderValue(f.weight) ==
+            fontWeightToSliderValue(event.fontWeight);
+      },
+      orElse: () => UploadedFont(
+        fileName: '',
+        familyName: state.fontFamily ?? '',
+        weight: event.fontWeight,
+        bytes: Uint8List(0),
       ),
     );
+
+    if (match.fileName.isEmpty) {
+      emit(
+        state.copyWith(
+          fontWeight: event.fontWeight,
+          sliderWeightValue: fontWeightToSliderValue(event.fontWeight),
+        ),
+      );
+    } else {
+      emit(
+        state.copyWith(
+          fontWeight: match.weight,
+          sliderWeightValue: fontWeightToSliderValue(match.weight),
+          fontFamily: match.familyName,
+        ),
+      );
+    }
   }
 
   /// Change font weight by Slider
-  void _changeFontWeightSliderEvent(event, emit) {
-    final fontWeight = mapWeightValueToFontWeight(event.weightValue);
-    emit(
-      state.copyWith(
-        fontWeight: fontWeight,
-        sliderWeightValue: event.weightValue,
-      ),
-    );
+  void _onChangeFontWeightSliderEvent(event, emit) {
+    final rawValue = event.weightValue;
+    if (state.uploadedFonts.isNotEmpty) {
+      final availableValues = state.uploadedFonts
+          .map((u) => fontWeightToSliderValue(u.weight))
+          .toList();
+      double nearest = availableValues.first;
+      double bestDiff = (rawValue - nearest).abs();
+      for (final v in availableValues) {
+        final diff = (rawValue - v).abs();
+        if (diff < bestDiff) {
+          bestDiff = diff;
+          nearest = v;
+        }
+      }
+
+      final weight = mapWeightValueToFontWeight(nearest);
+      final match = state.uploadedFonts.firstWhere(
+        (f) => fontWeightToSliderValue(f.weight) == nearest,
+        orElse: () => state.uploadedFonts.first,
+      );
+
+      emit(
+        state.copyWith(
+          fontWeight: weight,
+          sliderWeightValue: nearest,
+          fontFamily: match.familyName,
+        ),
+      );
+    } else {
+      final rounded = (rawValue / 100).round() * 100;
+      final weight = mapWeightValueToFontWeight(rounded.toDouble());
+      emit(
+        state.copyWith(
+          fontWeight: weight,
+          sliderWeightValue: rounded.toDouble(),
+        ),
+      );
+    }
   }
 
   /// Change Preview text in container
-  Future<void> _onChangePreviewText(event, emit) async {
+  Future<void> _onChangePreviewTextEvent(event, emit) async {
     emit(state.copyWith(previewText: event.newText));
   }
 }

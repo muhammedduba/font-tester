@@ -8,7 +8,7 @@ abstract class TestFontsEvent extends Equatable {
 }
 
 /// No Params
-class GetFontEvent extends TestFontsEvent {}
+class UploadFontEvent extends TestFontsEvent {}
 
 class ResetFontEvent extends TestFontsEvent {}
 
@@ -24,7 +24,21 @@ class IncreaseFontSizeEvent extends TestFontsEvent {}
 
 class DecreaseFontSizeEvent extends TestFontsEvent {}
 
+class ClearSnackBarEvent extends TestFontsEvent {}
+
 /// Params
+class SetUploadTargetWeightEvent extends TestFontsEvent {
+  final FontWeight uploadTargetWeight;
+
+  const SetUploadTargetWeightEvent({required this.uploadTargetWeight});
+}
+
+class RemoveUploadedFontEvent extends TestFontsEvent {
+  final String familyName;
+
+  const RemoveUploadedFontEvent({required this.familyName});
+}
+
 class ChangeTextColorEvent extends TestFontsEvent {
   final Color textColor;
 

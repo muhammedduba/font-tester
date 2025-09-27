@@ -41,7 +41,7 @@ class AppTextLayout extends StatelessWidget {
     super.key,
     this.textStyle,
     this.textColor,
-    this.fontSize = 20,
+    this.fontSize = 18,
     this.fontWeight = FontWeight.w400,
     this.letterSpacing = 0.0125,
     this.textAlign,

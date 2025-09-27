@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,7 +10,6 @@ import 'package:fonts_manager/source/core/values/constant/app_strings.dart';
 import 'package:fonts_manager/source/features/test_fonts/presentation/bloc/test_fonts_bloc.dart';
 import 'package:fonts_manager/source/features/test_fonts/presentation/utils/fonts_weight_option_utils.dart';
 import 'package:fonts_manager/source/layouts/app_text_layout.dart';
-import 'package:responsive_sizer/responsive_sizer.dart';
 
 class TestFontsWeightView extends StatelessWidget {
   final BoxConstraints constraints;
@@ -18,11 +19,22 @@ class TestFontsWeightView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fontSizeText = constraints.maxWidth < AppConstants.deviceSize
-        ? AppDimensions.fontSize14.sp
-        : AppDimensions.fontSize13.sp;
+        ? AppDimensions.fontSize16
+        : AppDimensions.fontSize15;
 
     return BlocBuilder<TestFontsBloc, TestFontsState>(
       builder: (context, state) {
+        final dropdownOptions = state.uploadedFonts.isNotEmpty
+            ? state.uploadedFonts
+                  .map(
+                    (u) => DropdownFontOption(
+                      label: fontWeightLabel(u.weight),
+                      weight: u.weight,
+                    ),
+                  )
+                  .toList()
+            : standardFontOptions();
+
         return Column(
           children: [
             /// change weight by drop down
@@ -43,10 +55,10 @@ class TestFontsWeightView extends StatelessWidget {
                     );
                   },
                   itemBuilder: (BuildContext context) {
-                    return FontWeightOption.options.map((option) {
+                    return dropdownOptions.map((opt) {
                       return PopupMenuItem<FontWeight>(
-                        value: option.value,
-                        child: Text(option.label),
+                        value: opt.weight,
+                        child: Text(opt.label),
                       );
                     }).toList();
                   },
@@ -64,19 +76,24 @@ class TestFontsWeightView extends StatelessWidget {
                     ),
                     child: AppTextLayout(
                       fontSize: fontSizeText,
-                      FontWeightOption.options
-                          .firstWhere(
-                            (option) {
-                              return option.value == state.fontWeight;
-                            },
-                            orElse: () {
-                              return FontWeightOption(
-                                label: AppConstants.regularDefault,
-                                value: FontWeight.w400,
-                              );
-                            },
-                          )
-                          .label,
+                      (() {
+                        final match = state.uploadedFonts.firstWhere(
+                          (f) =>
+                              fontWeightToSliderValue(f.weight) ==
+                              state.sliderWeightValue,
+                          orElse: () => UploadedFont(
+                            fileName: '',
+                            familyName: '',
+                            weight: state.fontWeight,
+                            bytes: Uint8List(0),
+                          ),
+                        );
+                        if (match.fileName.isNotEmpty) {
+                          return fontWeightLabel(match.weight);
+                        } else {
+                          return fontWeightLabel(state.fontWeight);
+                        }
+                      })(),
                     ),
                   ),
                 ),

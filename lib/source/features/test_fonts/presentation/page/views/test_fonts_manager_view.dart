@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:fonts_manager/source/core/themes/app_colors_theme.dart';
 import 'package:fonts_manager/source/core/values/constant/app_constants.dart';
 import 'package:fonts_manager/source/core/values/constant/app_dimensions.dart';
-import 'package:fonts_manager/source/features/test_fonts/presentation/page/views/test_fonts_buttons_view.dart';
+import 'package:fonts_manager/source/features/test_fonts/presentation/page/views/fonts/test_fonts_reset_view.dart';
+import 'package:fonts_manager/source/features/test_fonts/presentation/page/views/fonts/test_fonts_upload_view.dart';
 import 'package:fonts_manager/source/features/test_fonts/presentation/page/views/variables/test_fonts_manager_color_view.dart';
 import 'package:fonts_manager/source/features/test_fonts/presentation/page/views/variables/test_fonts_italic_view.dart';
 import 'package:fonts_manager/source/features/test_fonts/presentation/page/views/variables/test_fonts_reset_variables_view.dart';
@@ -48,8 +49,14 @@ class TestFontsManagerView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            /// Button reset
+            TestFontsResetView(constraints: constraints),
+
+            /// Space
+            SizedBox(height: spacing),
+
             /// Buttons Font
-            TestFontsButtonsView(constraints: constraints),
+            TestFontsUploadView(constraints: constraints),
 
             /// Space
             SizedBox(height: spacing),

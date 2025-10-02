@@ -7,7 +7,6 @@ import 'package:fonts_manager/source/core/values/constant/app_dimensions.dart';
 import 'package:fonts_manager/source/core/values/constant/app_strings.dart';
 import 'package:fonts_manager/source/features/test_fonts/presentation/bloc/test_fonts_bloc.dart';
 import 'package:fonts_manager/source/layouts/app_text_layout.dart';
-import 'package:responsive_sizer/responsive_sizer.dart';
 
 class TestFontsSizeView extends StatelessWidget {
   final BoxConstraints constraints;
@@ -17,8 +16,8 @@ class TestFontsSizeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fontSizeText = constraints.maxWidth < AppConstants.deviceSize
-        ? AppDimensions.fontSize15.sp
-        : AppDimensions.fontSize13.sp;
+        ? AppDimensions.fontSize17
+        : AppDimensions.fontSize15;
 
     return BlocBuilder<TestFontsBloc, TestFontsState>(
       builder: (context, state) {

@@ -13,6 +13,9 @@ class TestFontsState {
   final double sliderWeightValue;
   final String previewText;
   final TextEditingController? textController;
+  final List<UploadedFont> uploadedFonts;
+  final FontWeight? uploadTargetWeight;
+  final String? snackBarMessage;
 
   const TestFontsState({
     required this.stateApp,
@@ -27,6 +30,9 @@ class TestFontsState {
     required this.sliderWeightValue,
     required this.previewText,
     required this.textController,
+    required this.uploadedFonts,
+    required this.uploadTargetWeight,
+    required this.snackBarMessage,
   });
 
   TestFontsState.defaultObj()
@@ -43,6 +49,9 @@ class TestFontsState {
         sliderWeightValue: 400.0,
         previewText: AppConstants.fakeText,
         textController: TextEditingController(),
+        uploadedFonts: const [],
+        uploadTargetWeight: null,
+        snackBarMessage: null,
       );
 
   TestFontsState copyWith({
@@ -58,6 +67,9 @@ class TestFontsState {
     double? sliderWeightValue,
     String? previewText,
     TextEditingController? textController,
+    List<UploadedFont>? uploadedFonts,
+    FontWeight? uploadTargetWeight,
+    String? snackBarMessage,
   }) {
     return TestFontsState(
       stateApp: stateApp ?? this.stateApp,
@@ -73,6 +85,9 @@ class TestFontsState {
       sliderWeightValue: sliderWeightValue ?? this.sliderWeightValue,
       previewText: previewText ?? this.previewText,
       textController: textController ?? this.textController,
+      uploadedFonts: uploadedFonts ?? this.uploadedFonts,
+      uploadTargetWeight: uploadTargetWeight ?? this.uploadTargetWeight,
+      snackBarMessage: snackBarMessage ?? this.snackBarMessage,
     );
   }
 }

@@ -7,40 +7,34 @@ import 'package:fonts_manager/source/core/values/constant/app_dimensions.dart';
 import 'package:fonts_manager/source/core/values/constant/app_strings.dart';
 import 'package:fonts_manager/source/features/test_fonts/presentation/bloc/test_fonts_bloc.dart';
 import 'package:fonts_manager/source/layouts/app_button_layout.dart';
-import 'package:responsive_sizer/responsive_sizer.dart';
+import 'package:fonts_manager/source/layouts/app_text_layout.dart';
 
-class TestFontsButtonsView extends StatelessWidget {
+class TestFontsResetView extends StatelessWidget {
   final BoxConstraints constraints;
 
-  const TestFontsButtonsView({super.key, required this.constraints});
+  const TestFontsResetView({super.key, required this.constraints});
 
   @override
   Widget build(BuildContext context) {
     final fontSize = constraints.maxWidth < AppConstants.deviceSize
-        ? AppDimensions.fontSize14.sp
-        : AppDimensions.fontSize12.sp;
+        ? AppDimensions.fontSize15
+        : AppDimensions.fontSize13;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        /// Get font button
-        AppButtonLayout(
-          text: AppStrings.getFont.tr(),
-          fontSize: fontSize,
-          color: AppColorsTheme.primary,
-          onPressed: () {
-            context.read<TestFontsBloc>().add(GetFontEvent());
-          },
+        /// Text manager fonts
+        AppTextLayout(
+          AppStrings.managerFonts.tr(),
+          fontWeight: FontWeight.bold,
         ),
-
-        /// Space
-        SizedBox(width: AppDimensions.paddingOrMargin32),
 
         /// Rests font button
         AppButtonLayout(
-          text: AppStrings.resetFont.tr(),
           fontSize: fontSize,
           color: AppColorsTheme.error,
+          radius: AppDimensions.radius08,
+          text: AppStrings.resetFont.tr(),
           onPressed: () {
             context.read<TestFontsBloc>().add(ResetFontEvent());
           },

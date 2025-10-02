@@ -19,9 +19,23 @@ abstract class AppStrings {
 
   static const String pageTestFont = 'pageTestFont';
 
-  static const String getFont = 'getFont';
+  static const String managerFonts = 'managerFonts';
   static const String resetFont = 'resetFont';
+  static const String uploadFont = 'uploadFont';
+  static const String autoWithoutSelect = 'autoWithoutSelect';
+  static const String uploadAuto = 'uploadAuto';
+  static const String upload = 'upload';
+  static const String listFontsUploaded = 'listFontsUploaded';
+  static const String noUploadedFonts = 'noUploadedFonts';
+
+  static const String errorReadFile = 'errorReadFile';
+  static const String errorUploadCorrectWeight = 'errorUploadCorrectWeight';
+  static const String successUpload = 'successUpload';
+  static const String errorUpload = 'errorUpload';
+  static const String successDelete = 'successDelete';
+
   static const String variableAxes = 'variableAxes';
+
   static const String fontColor = 'fontColor';
   static const String backGroudColor = 'backGroudColor';
 

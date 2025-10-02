@@ -10,7 +10,7 @@ class AppAlertUtils {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(errorMessage),
-        backgroundColor: Colors.black,
+        backgroundColor: AppColorsTheme.primary,
         duration: const Duration(seconds: 5),
       ),
     );

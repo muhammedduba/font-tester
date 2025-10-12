@@ -54,7 +54,9 @@ class TestFontsPage extends StatelessWidget {
                     children: [
                       /// Manager in text
                       Expanded(
-                        child: TestFontsManagerView(constraints: constraints),
+                        child: SingleChildScrollView(
+                          child: TestFontsManagerView(constraints: constraints),
+                        ),
                       ),
 
                       /// Container show text

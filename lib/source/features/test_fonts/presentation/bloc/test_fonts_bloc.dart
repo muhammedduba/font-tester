@@ -86,27 +86,6 @@ class TestFontsBloc extends Bloc<TestFontsEvent, TestFontsState> {
       final detected = inferWeightFromFileName(filename);
       final target = state.uploadTargetWeight;
 
-      if (target != null) {
-        final detectedWeight = detected;
-        final matches =
-            (detectedWeight != null &&
-                fontWeightToSliderValue(detectedWeight) ==
-                    fontWeightToSliderValue(target)) ||
-            false;
-
-        if (!matches) {
-          emit(
-            state.copyWith(
-              stateApp: StateAppEnum.failure,
-              snackBarMessage:
-                  AppStrings.errorUploadCorrectWeight.tr() +
-                  fontWeightLabel(target),
-            ),
-          );
-          return;
-        }
-      }
-
       final finalWeight = detected ?? target ?? FontWeight.w400;
 
       final nameWithoutExt = filename

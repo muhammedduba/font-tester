@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:fonts_manager/source/core/themes/app_colors_theme.dart';
 import 'package:fonts_manager/source/core/values/constant/app_constants.dart';
 import 'package:fonts_manager/source/core/values/constant/app_dimensions.dart';
+import 'package:fonts_manager/source/features/test_fonts/presentation/page/views/fonts/test_fonts_list_uploaded_view.dart';
 import 'package:fonts_manager/source/features/test_fonts/presentation/page/views/fonts/test_fonts_reset_view.dart';
 import 'package:fonts_manager/source/features/test_fonts/presentation/page/views/fonts/test_fonts_upload_view.dart';
 import 'package:fonts_manager/source/features/test_fonts/presentation/page/views/variables/test_fonts_manager_color_view.dart';
@@ -57,6 +58,12 @@ class TestFontsManagerView extends StatelessWidget {
 
             /// Buttons Font
             TestFontsUploadView(constraints: constraints),
+
+            /// Space
+            SizedBox(height: spacing),
+
+            /// List fonts uploaded
+            TestFontsListUploadedView(),
 
             /// Space
             SizedBox(height: spacing),

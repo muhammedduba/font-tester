@@ -91,6 +91,8 @@ class TestFontsContainerTextView extends StatelessWidget {
                     hintText: AppStrings.typeTextHere.tr(),
                     textController: state.textController,
                     suffixIconData: Icons.send,
+                    maxLines: 6,
+                    minLines: 4,
                     onSuffixIconTap: () {
                       final text = state.textController?.text;
 

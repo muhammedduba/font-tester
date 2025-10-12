@@ -29,6 +29,7 @@ class TestFontsWeightView extends StatelessWidget {
                   .map(
                     (u) => DropdownFontOption(
                       label: fontWeightLabel(u.weight),
+                      // label: u.fileName.split('.').first,
                       weight: u.weight,
                     ),
                   )
@@ -90,6 +91,7 @@ class TestFontsWeightView extends StatelessWidget {
                         );
                         if (match.fileName.isNotEmpty) {
                           return fontWeightLabel(match.weight);
+                          // return match.fileName.split('.').first;
                         } else {
                           return fontWeightLabel(state.fontWeight);
                         }

@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 
 abstract class AppFonts {
   static const String iBMPlexSansArabic = 'IBM Plex Sans Arabic';
+  static const String alexandria = 'Alexandria';
+  static const String almarai = 'Almarai';
+  static const String tajawal = 'Tajawal';
+  static const String amiri = 'Amiri';
 }
 
 abstract class AppFontWeight {

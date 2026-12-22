@@ -1,5 +1,5 @@
 name: fonts_manager
-description: "A new Flutter project."
+description: "Font Lab: test, compare and inspect fonts with fluid motion."
 
 publish_to: 'none'
 
@@ -54,6 +54,7 @@ dev_dependencies:
     sdk: flutter
 
   flutter_lints: ^5.0.0
+  shared_preferences: ^2.5.3
 
 flutter:
 
@@ -63,3 +64,64 @@ flutter:
   assets:
     - assets/languages/
     - assets/svgs/
+
+  # Built-in font library (all SIL Open Font License, see OFL.txt in each folder)
+  fonts:
+    - family: IBM Plex Sans Arabic
+      fonts:
+        - asset: assets/fonts/ibm_plex_sans_arabic/IBMPlexSansArabic-Thin.ttf
+          weight: 100
+        - asset: assets/fonts/ibm_plex_sans_arabic/IBMPlexSansArabic-ExtraLight.ttf
+          weight: 200
+        - asset: assets/fonts/ibm_plex_sans_arabic/IBMPlexSansArabic-Light.ttf
+          weight: 300
+        - asset: assets/fonts/ibm_plex_sans_arabic/IBMPlexSansArabic-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/ibm_plex_sans_arabic/IBMPlexSansArabic-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/ibm_plex_sans_arabic/IBMPlexSansArabic-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/ibm_plex_sans_arabic/IBMPlexSansArabic-Bold.ttf
+          weight: 700
+    - family: Alexandria
+      fonts:
+        - asset: assets/fonts/alexandria/Alexandria-Light.ttf
+          weight: 300
+        - asset: assets/fonts/alexandria/Alexandria-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/alexandria/Alexandria-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/alexandria/Alexandria-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/alexandria/Alexandria-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/alexandria/Alexandria-ExtraBold.ttf
+          weight: 800
+        - asset: assets/fonts/alexandria/Alexandria-Black.ttf
+          weight: 900
+    - family: Almarai
+      fonts:
+        - asset: assets/fonts/almarai/Almarai-Light.ttf
+          weight: 300
+        - asset: assets/fonts/almarai/Almarai-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/almarai/Almarai-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/almarai/Almarai-ExtraBold.ttf
+          weight: 800
+    - family: Tajawal
+      fonts:
+        - asset: assets/fonts/tajawal/Tajawal-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/tajawal/Tajawal-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/tajawal/Tajawal-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/tajawal/Tajawal-ExtraBold.ttf
+          weight: 800
+    - family: Amiri
+      fonts:
+        - asset: assets/fonts/amiri/Amiri-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/amiri/Amiri-Bold.ttf
+          weight: 700

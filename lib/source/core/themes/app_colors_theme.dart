@@ -63,4 +63,41 @@ abstract class AppColorsTheme {
   static const Color gray = Color(0xffD9D9D9);
   static const Color success = Color(0xff91de45);
   static const Color warning = Color(0xffeeb95d);
+
+  /// region Font Lab palette (warm paper + ink + terracotta)
+  static const Color paper = Color(0xFFF6F1EA);
+  static const Color paperDeep = Color(0xFFEDE6DB);
+  static const Color paperCard = Color(0xFFFFFCF8);
+  static const Color ink = Color(0xFF1F1B17);
+  static const Color inkSoft = Color(0xFF5E564E);
+  static const Color inkMuted = Color(0xFF9F968C);
+  static const Color inkLine = Color(0xFFE3DACD);
+  static const Color clay = Color(0xFFD97757);
+  static const Color clayDeep = Color(0xFFB85C3E);
+  static const Color claySoft = Color(0xFFF5E0D6);
+  static const Color moss = Color(0xFF6E8B6A);
+  static const Color night = Color(0xFF26221E);
+  static const Color glassWhite = Color(0xB8FFFDF9);
+  static const Color shadowInk = Color(0x1F1F1B17);
+
+  /// Swatches for quick text / background color
+  static const List<Color> textSwatches = [
+    ink,
+    clay,
+    Color(0xFF2E5E8C),
+    moss,
+    Color(0xFF8A4FB5),
+    Color(0xFFC9A227),
+    Color(0xFFFFFFFF),
+  ];
+
+  static const List<Color> backgroundSwatches = [
+    Colors.transparent,
+    paperCard,
+    claySoft,
+    Color(0xFFE4EEF7),
+    Color(0xFFE7EFE4),
+    Color(0xFFFFF4CC),
+    night,
+  ];
 }

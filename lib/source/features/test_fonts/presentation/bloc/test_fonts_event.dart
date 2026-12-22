@@ -28,10 +28,19 @@ class ClearSnackBarEvent extends TestFontsEvent {}
 
 /// Params
 class SetUploadTargetWeightEvent extends TestFontsEvent {
-  final FontWeight uploadTargetWeight;
+  /// Null means "detect the weight from the file name"
+  final FontWeight? uploadTargetWeight;
 
   const SetUploadTargetWeightEvent({required this.uploadTargetWeight});
 }
+
+class SelectBuiltInFontEvent extends TestFontsEvent {
+  final BuiltInFont font;
+
+  const SelectBuiltInFontEvent({required this.font});
+}
+
+class SelectUploadedSourceEvent extends TestFontsEvent {}
 
 class RemoveUploadedFontEvent extends TestFontsEvent {
   final String familyName;

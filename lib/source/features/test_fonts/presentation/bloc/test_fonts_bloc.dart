@@ -5,9 +5,11 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/services.dart' as ui;
+import 'package:fonts_manager/source/core/themes/app_colors_theme.dart';
 import 'package:fonts_manager/source/core/values/constant/app_constants.dart';
 import 'package:fonts_manager/source/core/values/constant/app_strings.dart';
 import 'package:fonts_manager/source/core/values/enums/state_app_enum.dart';
+import 'package:fonts_manager/source/features/test_fonts/presentation/utils/built_in_fonts_utils.dart';
 import 'package:fonts_manager/source/features/test_fonts/presentation/utils/fonts_weight_option_utils.dart';
 
 part 'test_fonts_event.dart';
@@ -34,23 +36,96 @@ class TestFontsBloc extends Bloc<TestFontsEvent, TestFontsState> {
     on<ChangeFontWeightDropdownEvent>(_onChangeFontWeightDropdownEvent);
     on<ChangeFontWeightSliderEvent>(_onChangeFontWeightSliderEvent);
     on<ChangePreviewTextEvent>(_onChangePreviewTextEvent);
+    on<SelectBuiltInFontEvent>(_onSelectBuiltInFontEvent);
+    on<SelectUploadedSourceEvent>(_onSelectUploadedSourceEvent);
   }
 
-  /// Reset font to dynamic font family
+  /// Reset font to the default built-in family
   Future<void> _onResetFontEvent(event, emit) async {
     emit(
       state.copyWith(
-        fontFamily: AppConstants.emptyText,
+        fontFamily: BuiltInFonts.plex.family,
+        fontSource: FontSourceEnum.builtIn,
+        selectedBuiltInFont: BuiltInFonts.plex,
         uploadedFonts: const [],
-        uploadTargetWeight: null,
-        snackBarMessage: null,
+        clearUploadTargetWeight: true,
+        clearSnackBarMessage: true,
+        fontWeight: _nearestWeight(
+          BuiltInFonts.plex.weights,
+          fontWeightToSliderValue(state.fontWeight),
+        ),
+        sliderWeightValue: fontWeightToSliderValue(
+          _nearestWeight(
+            BuiltInFonts.plex.weights,
+            fontWeightToSliderValue(state.fontWeight),
+          ),
+        ),
       ),
     );
   }
 
+  /// Put a built-in font on stage
+  void _onSelectBuiltInFontEvent(SelectBuiltInFontEvent event, emit) {
+    final weight = _nearestWeight(
+      event.font.weights,
+      fontWeightToSliderValue(state.fontWeight),
+    );
+    emit(
+      state.copyWith(
+        fontSource: FontSourceEnum.builtIn,
+        selectedBuiltInFont: event.font,
+        fontFamily: event.font.family,
+        fontWeight: weight,
+        sliderWeightValue: fontWeightToSliderValue(weight),
+      ),
+    );
+  }
+
+  /// Put the uploaded fonts back on stage
+  void _onSelectUploadedSourceEvent(event, emit) {
+    if (state.uploadedFonts.isEmpty) return;
+    final weights = state.uploadedFonts.map((f) => f.weight).toList();
+    final weight = _nearestWeight(
+      weights,
+      fontWeightToSliderValue(state.fontWeight),
+    );
+    final match = state.uploadedFonts.firstWhere(
+      (f) =>
+          fontWeightToSliderValue(f.weight) == fontWeightToSliderValue(weight),
+    );
+    emit(
+      state.copyWith(
+        fontSource: FontSourceEnum.uploaded,
+        fontFamily: match.familyName,
+        fontWeight: weight,
+        sliderWeightValue: fontWeightToSliderValue(weight),
+      ),
+    );
+  }
+
+  /// Nearest weight from [weights] to [value]
+  FontWeight _nearestWeight(List<FontWeight> weights, double value) {
+    if (weights.isEmpty) return mapWeightValueToFontWeight(value);
+    FontWeight best = weights.first;
+    double bestDiff = double.infinity;
+    for (final w in weights) {
+      final diff = (fontWeightToSliderValue(w) - value).abs();
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        best = w;
+      }
+    }
+    return best;
+  }
+
   /// Select target weight from drop down to upload font
   Future<void> _onSetUploadTargetWeightEvent(event, emit) async {
-    emit(state.copyWith(uploadTargetWeight: event.uploadTargetWeight));
+    emit(
+      state.copyWith(
+        uploadTargetWeight: event.uploadTargetWeight,
+        clearUploadTargetWeight: event.uploadTargetWeight == null,
+      ),
+    );
   }
 
   /// select font from device and load it to app
@@ -86,7 +161,8 @@ class TestFontsBloc extends Bloc<TestFontsEvent, TestFontsState> {
       final detected = inferWeightFromFileName(filename);
       final target = state.uploadTargetWeight;
 
-      final finalWeight = detected ?? target ?? FontWeight.w400;
+      /// A weight picked by the user wins over the one guessed from the name
+      final finalWeight = target ?? detected ?? FontWeight.w400;
 
       final nameWithoutExt = filename
           .split('.')
@@ -121,9 +197,11 @@ class TestFontsBloc extends Bloc<TestFontsEvent, TestFontsState> {
           stateApp: StateAppEnum.loaded,
           uploadedFonts: updatedList,
           fontFamily: familyName,
+          fontSource: FontSourceEnum.uploaded,
           fontWeight: finalWeight,
           sliderWeightValue: fontWeightToSliderValue(finalWeight),
           snackBarMessage: AppStrings.successUpload.tr(),
+          uploadBurstToken: state.uploadBurstToken + 1,
         ),
       );
     } catch (e, st) {
@@ -144,11 +222,18 @@ class TestFontsBloc extends Bloc<TestFontsEvent, TestFontsState> {
         .toList();
 
     if (updated.isEmpty) {
+      final weight = _nearestWeight(
+        state.selectedBuiltInFont.weights,
+        fontWeightToSliderValue(state.fontWeight),
+      );
       emit(
         state.copyWith(
-          fontFamily: AppConstants.emptyText,
+          fontFamily: state.selectedBuiltInFont.family,
+          fontSource: FontSourceEnum.builtIn,
+          fontWeight: weight,
+          sliderWeightValue: fontWeightToSliderValue(weight),
           uploadedFonts: const [],
-          uploadTargetWeight: null,
+          clearUploadTargetWeight: true,
           snackBarMessage: AppStrings.successDelete.tr(),
         ),
       );
@@ -159,7 +244,7 @@ class TestFontsBloc extends Bloc<TestFontsEvent, TestFontsState> {
     FontWeight newWeight = state.fontWeight;
     double newSlider = state.sliderWeightValue;
 
-    if (state.fontFamily == event.familyName) {
+    if (state.isUploadedActive && state.fontFamily == event.familyName) {
       final last = updated.last;
       newFamily = last.familyName;
       newWeight = last.weight;
@@ -179,19 +264,26 @@ class TestFontsBloc extends Bloc<TestFontsEvent, TestFontsState> {
 
   /// Make message empty
   void _onClearSnackBarEvent(event, emit) {
-    emit(state.copyWith(snackBarMessage: null));
+    emit(state.copyWith(clearSnackBarMessage: true));
   }
 
   /// Reset value of variable axes to default
   void _onResetVariableAxesEvent(event, emit) {
     emit(
       state.copyWith(
-        textColor: Colors.black,
+        textColor: AppColorsTheme.ink,
         backgroundColor: Colors.transparent,
         isItalic: false,
-        fontSize: 24,
-        fontWeight: FontWeight.w400,
-        sliderWeightValue: 400,
+        fontSize: 32,
+        fontWeight: state.availableWeights.contains(FontWeight.w400)
+            ? FontWeight.w400
+            : _nearestWeight(state.availableWeights, 400),
+        sliderWeightValue: fontWeightToSliderValue(
+          state.availableWeights.contains(FontWeight.w400)
+              ? FontWeight.w400
+              : _nearestWeight(state.availableWeights, 400),
+        ),
+        fontFamily: state.familyForWeight(FontWeight.w400),
       ),
     );
   }
@@ -251,11 +343,28 @@ class TestFontsBloc extends Bloc<TestFontsEvent, TestFontsState> {
 
   /// Change font size
   void _onChangeFontSizeEvent(event, emit) {
-    emit(state.copyWith(fontSize: event.fontSize));
+    final double size = (event.fontSize as double).clamp(
+      AppConstants.minimumFontSize,
+      AppConstants.maximumFontSize,
+    );
+    emit(state.copyWith(fontSize: size));
   }
 
   /// Change font weight by dropDown
   void _onChangeFontWeightDropdownEvent(event, emit) {
+    if (!state.isUploadedActive) {
+      final weight = _nearestWeight(
+        state.selectedBuiltInFont.weights,
+        fontWeightToSliderValue(event.fontWeight),
+      );
+      emit(
+        state.copyWith(
+          fontWeight: weight,
+          sliderWeightValue: fontWeightToSliderValue(weight),
+        ),
+      );
+      return;
+    }
     final match = state.uploadedFonts.firstWhere(
       (f) {
         return fontWeightToSliderValue(f.weight) ==
@@ -290,7 +399,7 @@ class TestFontsBloc extends Bloc<TestFontsEvent, TestFontsState> {
   /// Change font weight by Slider
   void _onChangeFontWeightSliderEvent(event, emit) {
     final rawValue = event.weightValue;
-    if (state.uploadedFonts.isNotEmpty) {
+    if (state.isUploadedActive) {
       final availableValues = state.uploadedFonts
           .map((u) => fontWeightToSliderValue(u.weight))
           .toList();
@@ -318,12 +427,14 @@ class TestFontsBloc extends Bloc<TestFontsEvent, TestFontsState> {
         ),
       );
     } else {
-      final rounded = (rawValue / 100).round() * 100;
-      final weight = mapWeightValueToFontWeight(rounded.toDouble());
+      final weight = _nearestWeight(
+        state.selectedBuiltInFont.weights,
+        rawValue,
+      );
       emit(
         state.copyWith(
           fontWeight: weight,
-          sliderWeightValue: rounded.toDouble(),
+          sliderWeightValue: fontWeightToSliderValue(weight),
         ),
       );
     }
@@ -331,6 +442,8 @@ class TestFontsBloc extends Bloc<TestFontsEvent, TestFontsState> {
 
   /// Change Preview text in container
   Future<void> _onChangePreviewTextEvent(event, emit) async {
-    emit(state.copyWith(previewText: event.newText));
+    final String text = event.newText.trim();
+    if (text.isEmpty) return;
+    emit(state.copyWith(previewText: text));
   }
 }

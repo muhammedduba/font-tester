@@ -28,11 +28,19 @@ void showColorPickerDialogUtil({
     text: colorToHex(initialColor, includeHashSign: false),
   );
 
+  final bloc = context.read<TestFontsBloc>();
+
   showDialog(
     context: context,
+    barrierColor: AppColorsTheme.ink.withValues(alpha: 0.25),
     builder: (dialogContext) => Builder(
       builder: (builderContext) {
         return AlertDialog(
+          backgroundColor: AppColorsTheme.paperCard,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(28),
+          ),
+
           /// Title Dialog
           title: Center(
             child: Text(
@@ -62,9 +70,7 @@ void showColorPickerDialogUtil({
                       includeHashSign: false,
                     );
 
-                    context.read<TestFontsBloc>().add(CloseColorPickerEvent());
-
-                    context.read<TestFontsBloc>().add(
+                    bloc.add(
                       isTextColor
                           ? ChangeTextColorEvent(textColor: selectedColor)
                           : ChangeBackgroundColorEvent(
@@ -80,7 +86,8 @@ void showColorPickerDialogUtil({
                   decoration: InputDecoration(prefixText: '#'),
                   onChanged: (value) {
                     final color = parseHexColor(value);
-                    if (color != null) {
+                    if (color != null &&
+                        value.replaceAll('#', '').length == 6) {
                       selectedColor = color;
                     }
                   },
@@ -103,7 +110,15 @@ void showColorPickerDialogUtil({
               ),
               onPressed: () {
                 Navigator.pop(dialogContext);
-                context.read<TestFontsBloc>().add(CloseColorPickerEvent());
+
+                /// The picker previews live, so cancel puts the old color back
+                bloc.add(
+                  isTextColor
+                      ? ChangeTextColorEvent(textColor: initialColor)
+                      : ChangeBackgroundColorEvent(
+                          backgroundColor: initialColor,
+                        ),
+                );
               },
             ),
 
@@ -112,15 +127,14 @@ void showColorPickerDialogUtil({
               child: Text(
                 AppStrings.ok.tr(),
                 style: TextStyle(
-                  color: AppColorsTheme.black,
+                  color: AppColorsTheme.clayDeep,
                   fontWeight: FontWeight.w600,
                   fontSize: AppDimensions.fontSize16.sp,
                 ),
               ),
               onPressed: () {
                 Navigator.pop(dialogContext);
-                context.read<TestFontsBloc>().add(CloseColorPickerEvent());
-                context.read<TestFontsBloc>().add(
+                bloc.add(
                   isTextColor
                       ? ChangeTextColorEvent(textColor: selectedColor)
                       : ChangeBackgroundColorEvent(
@@ -133,5 +147,8 @@ void showColorPickerDialogUtil({
         );
       },
     ),
-  );
+  ).then((_) {
+    /// Closed by a button or by tapping outside: either way the picker is gone
+    bloc.add(CloseColorPickerEvent());
+  });
 }

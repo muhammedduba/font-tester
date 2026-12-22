@@ -1,6 +1,1 @@
-enum DialogTypeEnum {
-  primary,
-  success,
-  warning,
-  error,
-}
+enum DialogTypeEnum { primary, success, warning, error }

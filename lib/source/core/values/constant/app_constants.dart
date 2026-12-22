@@ -99,6 +99,16 @@ abstract class AppConstants {
     400,
   ];
 
+  /// Preview presets
+  static const String pangramArabic =
+      'نص حكيم له سر قاطع وذو شأن عظيم مكتوب على ثوب أخضر ومغلف بجلد أزرق';
+  static const String pangramLatin =
+      'The quick brown fox jumps over the lazy dog. Sphinx of black quartz, judge my vow.';
+  static const String digitsSample =
+      '٠١٢٣٤٥٦٧٨٩ — 0123456789 — ١٤٤٧هـ · 2026م · ٪٧٥ · \$19.99';
+  static const String poemArabic =
+      'على قدر أهل العزم تأتي العزائم، وتأتي على قدر الكرام المكارم';
+
   /// Fake data
   // static const String fakeText =
   //     'No one shall be subjected to arbitrary arrest, detention or exile. Everyone is entitled in full equality to a fair and public hearing by an independent and impartial tribunal, in the determination of his rights and obligations and of any criminal charge against him. No one shall be subjected to arbitrary interference with his privacy, family, home or correspondence, nor to attacks upon his honour and reputation. Everyone has the right to the protection of the law against such interference or attacks. \n Everyone has the right to freedom of thought, conscience and religion; this right includes freedom to change his religion or belief, and freedom, either alone or in community with others and in public or private, to manifest his religion or belief in teaching, practice, worship and observance. Everyone has the right to freedom of opinion and expression; this right includes freedom to hold opinions without interference and to seek, receive and impart information and ideas through any media and regardless of frontiers. Everyone has the right to rest and leisure, including reasonable limitation of working hours and periodic holidays with pay. ';

@@ -27,7 +27,8 @@ Future<void> main() async {
   /// App
   runApp(
     EasyLocalization(
-      supportedLocales: const [englishLocal],
+      supportedLocales: const [englishLocal, arabicLocal],
+      fallbackLocale: englishLocal,
       path: assetPathLocalisation,
       child: const App(),
     ),

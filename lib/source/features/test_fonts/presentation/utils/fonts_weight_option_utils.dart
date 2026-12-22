@@ -13,6 +13,19 @@ class UploadedFont {
     required this.weight,
     required this.bytes,
   });
+
+  /// File name without extension and weight words, e.g. "Cairo-Bold.ttf" -> "Cairo"
+  String get displayName {
+    var name = fileName.split('.').first;
+    name = name.replaceAll(
+      RegExp(
+        r'[-_ ]?(thin|hairline|extralight|ultralight|light|regular|normal|book|medium|semibold|demibold|bold|extrabold|ultrabold|black|heavy|italic|w?[1-9]00)$',
+        caseSensitive: false,
+      ),
+      '',
+    );
+    return name.isEmpty ? fileName : name;
+  }
 }
 
 /// Helper: label for a FontWeight (e.g. "Thin (100)").

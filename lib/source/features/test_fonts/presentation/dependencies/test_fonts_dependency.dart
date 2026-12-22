@@ -6,7 +6,9 @@ class TestFontsDependency extends BaseBinding {
   @override
   void dependencies() {
     if (!instance.isRegistered<TestFontsBloc>()) {
-      instance.registerFactory<TestFontsBloc>(() => TestFontsBloc());
+      /// One lab for the whole app: the stage, the specimen and the glyph
+      /// pages all look at the same font.
+      instance.registerLazySingleton<TestFontsBloc>(() => TestFontsBloc());
     }
   }
 

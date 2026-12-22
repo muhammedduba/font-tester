@@ -6,19 +6,13 @@ abstract class AppStrings {
   static const String alertWarning = 'alertWarning';
   static const String alertInfo = 'alertInfo';
   static const String alert = 'alert';
-  static const String ok = 'ok';
-  static const String cancel = 'cancel';
   static const String noticeLabel = 'noticeLabel';
   static const String noInternetConnection = 'noInternetConnection';
   static const String pleaseCheckInternet = 'pleaseCheckInternet';
 
-  ///region App Name
   static const String appName = 'appName';
-
-  /// region container manager
-
   static const String pageTestFont = 'pageTestFont';
-
+  static const String splashTagline = 'splashTagline';
   static const String managerFonts = 'managerFonts';
   static const String resetFont = 'resetFont';
   static const String uploadFont = 'uploadFont';
@@ -27,25 +21,74 @@ abstract class AppStrings {
   static const String upload = 'upload';
   static const String listFontsUploaded = 'listFontsUploaded';
   static const String noUploadedFonts = 'noUploadedFonts';
-
   static const String errorReadFile = 'errorReadFile';
   static const String errorUploadCorrectWeight = 'errorUploadCorrectWeight';
   static const String successUpload = 'successUpload';
   static const String errorUpload = 'errorUpload';
   static const String successDelete = 'successDelete';
-
   static const String variableAxes = 'variableAxes';
-
   static const String fontColor = 'fontColor';
   static const String backGroudColor = 'backGroudColor';
-
   static const String selectColorText = 'selectColorText';
   static const String selectColorBackground = 'selectColorBackground';
-
+  static const String cancel = 'cancel';
+  static const String ok = 'ok';
   static const String italicText = 'italicText';
   static const String weightText = 'weightText';
   static const String fontSizeText = 'fontSizeText';
-
   static const String pleaseEnterNewText = 'pleaseEnterNewText';
   static const String typeTextHere = 'typeTextHere';
+  static const String tabFonts = 'tabFonts';
+  static const String tabWeight = 'tabWeight';
+  static const String tabSize = 'tabSize';
+  static const String tabStyle = 'tabStyle';
+  static const String library = 'library';
+  static const String myFonts = 'myFonts';
+  static const String custom = 'custom';
+  static const String dragLensHint = 'dragLensHint';
+  static const String pinchHint = 'pinchHint';
+  static const String writeText = 'writeText';
+  static const String presetArabic = 'presetArabic';
+  static const String presetLatin = 'presetLatin';
+  static const String presetDigits = 'presetDigits';
+  static const String presetPoem = 'presetPoem';
+  static const String presetQuran = 'presetQuran';
+  static const String specimen = 'specimen';
+  static const String waterfall = 'waterfall';
+  static const String glyphs = 'glyphs';
+  static const String weights = 'weights';
+  static const String glyphSetArabic = 'glyphSetArabic';
+  static const String glyphSetUpper = 'glyphSetUpper';
+  static const String glyphSetLower = 'glyphSetLower';
+  static const String glyphSetDigits = 'glyphSetDigits';
+  static const String glyphSetSymbols = 'glyphSetSymbols';
+  static const String ascent = 'ascent';
+  static const String descent = 'descent';
+  static const String baseline = 'baseline';
+  static const String lineHeight = 'lineHeight';
+  static const String contextualForms = 'contextualForms';
+  static const String isolated = 'isolated';
+  static const String finalForm = 'finalForm';
+  static const String medial = 'medial';
+  static const String initial = 'initial';
+  static const String casePair = 'casePair';
+  static const String inWords = 'inWords';
+  static const String codePoint = 'codePoint';
+  static const String tapGlyphHint = 'tapGlyphHint';
+  static const String tapRowHint = 'tapRowHint';
+  static const String tapWeightHint = 'tapWeightHint';
+  static const String sizeApplied = 'sizeApplied';
+  static const String weightApplied = 'weightApplied';
+  static const String weightsCount = 'weightsCount';
+  static const String sourceBuiltIn = 'sourceBuiltIn';
+  static const String sourceUploaded = 'sourceUploaded';
+  static const String styleSans = 'styleSans';
+  static const String styleGeometric = 'styleGeometric';
+  static const String styleRounded = 'styleRounded';
+  static const String styleModern = 'styleModern';
+  static const String styleNaskh = 'styleNaskh';
+  static const String styleUploaded = 'styleUploaded';
+  static const String missingWeight = 'missingWeight';
+  static const String swipeBackHint = 'swipeBackHint';
+  static const String languageToggle = 'languageToggle';
 }
